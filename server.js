@@ -212,6 +212,8 @@ app.get('/', (req, res) => res.redirect(req.session.user ? '/dashboard' : '/logi
 
 app.get('/healthz', (req, res) => res.json({ status: 'ok', ts: Date.now() }));
 
+app.get('/aikido.txt', (req, res) => res.type('text/plain').send('validation.aikido.1338418a347ed3e484e2de88d7b613f4'));
+
 app.get('/login', (req, res) => {
   const err = req.query.error ? '<div class="alert alert-danger py-2"><i class="bi bi-x-circle me-1"></i>Credenciales invalidas.</div>' : '';
   res.send(page('Login', `
