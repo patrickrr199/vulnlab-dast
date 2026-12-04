@@ -41,8 +41,8 @@ app.use(session({
 
 // ---- Usuarios demo (en memoria). Credenciales debiles a proposito. ----
 const USERS = {
-  admin: { password: 'Admin123!', role: 'admin', name: 'Ana Admin' },
-  demo: { password: 'demo1234', role: 'user', name: 'Usuario Demo' },
+  admin: { password: '****123!', role: 'admin', name: 'Ana Admin' },
+  demo: { password: '****', role: 'user', name: 'Usuario Demo' },
 };
 
 // ---- Datos demo (en memoria) para poblar los modulos ----
@@ -234,13 +234,13 @@ app.get('/login', (req, res) => {
               <input class="form-control" id="username" name="username" autocomplete="username" required>
             </div>
             <div class="mb-3">
-              <label class="form-label" for="password">Contrase&ntilde;a</label>
+              <label class="form-label" for="password">****lde;a</label>
               <input class="form-control" id="password" name="password" type="password" required>
             </div>
             <button type="submit" class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-right me-1"></i>Entrar</button>
           </form>
           <div class="alert alert-light border mt-3 mb-0 small">
-            <b>Credenciales demo:</b> <code>admin / Admin123!</code> o <code>demo / demo1234</code>
+            <b>Credenciales demo:</b> <code>admin / ****123!</code> o <code>demo / ****</code>
           </div>
         </div>
       </div>
@@ -249,9 +249,14 @@ app.get('/login', (req, res) => {
 });
 
 app.post('/login', (req, res) => {
-  const { username, password } = req.body;
-  const u = USERS[username];
-  if (u && u.password === password) {
+  const { username, password } = req.body || {};
+  // Reject missing, empty or non-string credentials before any lookup.
+  if (typeof username !== 'string' || typeof password !== 'string' || !username || !password) {
+    return res.redirect('/login?error=1');
+  }
+  // Only own properties are accounts; inherited keys (__proto__, constructor...) are not.
+  const u = Object.prototype.hasOwnProperty.call(USERS, username) ? USERS[username] : null;
+  if (u && typeof u.password === 'string' && u.password === password) {
     req.session.user = { username, role: u.role, name: u.name };
     return res.redirect('/dashboard');
   }
