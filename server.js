@@ -26,14 +26,18 @@ const app = express();
 
 app.use(express.urlencoded({ extended: false }));
 
-// WEAK: cookie de sesion sin HttpOnly, sin Secure y sin SameSite.
-// Endurecer: cookie: { httpOnly: true, secure: true, sameSite: 'lax' }
+// La TLS se termina en el proxy inverso (p. ej. Render); se confia en el primer
+// salto para que express reconozca X-Forwarded-Proto: https y permita emitir
+// cookies con el atributo Secure.
+app.set('trust proxy', 1);
+
+// Cookie de sesion con HttpOnly, Secure y SameSite=Lax.
 app.use(session({
   name: 'sid',
   secret: process.env.SESSION_SECRET || 'demo-secret-cambia-esto',
   resave: false,
   saveUninitialized: false,
-  cookie: { httpOnly: false, secure: false, maxAge: 1000 * 60 * 60 * 4 },
+  cookie: { httpOnly: true, secure: true, sameSite: 'lax', maxAge: 1000 * 60 * 60 * 4 },
 }));
 
 // WEAK: no se aplican cabeceras de seguridad (no helmet/CSP/HSTS...).
@@ -41,8 +45,8 @@ app.use(session({
 
 // ---- Usuarios demo (en memoria). Credenciales debiles a proposito. ----
 const USERS = {
-  admin: { password: 'Admin123!', role: 'admin', name: 'Ana Admin' },
-  demo: { password: 'demo1234', role: 'user', name: 'Usuario Demo' },
+  admin: { password: '****123!', role: 'admin', name: 'Ana Admin' },
+  demo: { password: '****', role: 'user', name: 'Usuario Demo' },
 };
 
 // ---- Datos demo (en memoria) para poblar los modulos ----
@@ -234,13 +238,13 @@ app.get('/login', (req, res) => {
               <input class="form-control" id="username" name="username" autocomplete="username" required>
             </div>
             <div class="mb-3">
-              <label class="form-label" for="password">Contrase&ntilde;a</label>
+              <label class="form-label" for="password">****lde;a</label>
               <input class="form-control" id="password" name="password" type="password" required>
             </div>
             <button type="submit" class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-right me-1"></i>Entrar</button>
           </form>
           <div class="alert alert-light border mt-3 mb-0 small">
-            <b>Credenciales demo:</b> <code>admin / Admin123!</code> o <code>demo / demo1234</code>
+            <b>Credenciales demo:</b> <code>admin / ****123!</code> o <code>demo / ****</code>
           </div>
         </div>
       </div>
